@@ -323,3 +323,23 @@ Cleartext traffic is controlled per build type via `network_security_config.xml`
 ## AI Changelog
 
 Append significant changes (new features, bug fixes, refactors) to `CHANGELOG.md` in this directory.
+
+## Feature compatibility
+
+Both clients support the current PM sensor names (`pm1`, `pm25`, `pm4`, `pm10`, `vocIndex`, `noxIndex`) and MCP9601 `temperatureStatus`. Status code 0 is hidden; nonzero codes use fault presentation and notification controls. Keep status meanings and notification eligibility aligned between web and Android. Preserve firmware-provided units, ranges, and controller list values instead of assuming identical AC protocol constants.
+
+Profile token regeneration updates backend credentials; deployed devices still require regenerated `secrets.h` and reflashing. Do not imply that token regeneration updates firmware automatically.
+
+## Redis notification preference contract
+
+Redis DB 3 alarm-settings hashes are the sole source of truth for per-feature
+`notificationSilenced`. Do not persist or deserialize a preference from MongoDB
+device metadata. Public `GET /api/devices/:id/notification-preferences` returns
+an array of `{featureUuid, notificationSilenced}` for all registered features.
+Internal `GET /alarms/:deviceUuid/notification-preferences` returns stored Redis
+settings; api-server supplies false for absent settings. Writes keep the existing
+per-feature PUT routes and require an explicit boolean. Redis errors must remain
+errors, never enabled defaults. GUI and Android load preferences in device details
+and refresh after writes, including failed writes with an uncertain outcome.
+No bulk API, migration, or compatibility fallback is required. Keep device deletion
+alarm cleanup and notification-history APIs unchanged.

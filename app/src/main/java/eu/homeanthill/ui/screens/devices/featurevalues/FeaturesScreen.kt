@@ -251,6 +251,7 @@ fun FeaturesScreen(
                   device = currentDevice,
                   featureValues = sensorFeatures,
                   sensorFeatureValuesViewModel = sensorFeatureValuesViewModel,
+                  onNotificationRefresh = { currentDevice?.let { featureValuesViewModel.initDeviceValues(it) } },
                   onNotificationUpdated = { notificationSilenced ->
                     coroutineScope.launch {
                       snackbarHostState.showSnackbar(
@@ -300,6 +301,7 @@ fun FeaturesScreen(
                   onlineValuesUiState = onlineValuesUiState,
                   onlineFeatureValuesViewModel = onlineFeatureValuesViewModel,
                   refreshTrigger = refreshTrigger,
+                  onNotificationRefresh = { currentDevice?.let { featureValuesViewModel.initDeviceValues(it) } },
                   onNotificationUpdated = { notificationSilenced ->
                     coroutineScope.launch {
                       snackbarHostState.showSnackbar(

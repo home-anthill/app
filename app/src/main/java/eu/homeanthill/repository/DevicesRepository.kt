@@ -3,6 +3,7 @@ package eu.homeanthill.repository
 import java.io.IOException
 
 import eu.homeanthill.api.model.Device
+import eu.homeanthill.api.model.FeatureNotificationPreference
 import eu.homeanthill.api.model.GenericMessageResponse
 import eu.homeanthill.api.model.PostSetFeatureDeviceValue
 import eu.homeanthill.api.model.PutDevice
@@ -11,6 +12,12 @@ import eu.homeanthill.api.model.DeviceFeatureValueResponse
 import eu.homeanthill.api.requests.DevicesServices
 
 class DevicesRepository(private val devicesService: DevicesServices) {
+  suspend fun repoGetNotificationPreferences(id: String): List<FeatureNotificationPreference> {
+    val result = devicesService.getNotificationPreferences(id)
+    if (!result.isSuccessful) throw IOException("Cannot load notification preferences")
+    return result.body() ?: throw IOException("Missing notification preferences")
+  }
+
   suspend fun repoGetDevices(): List<Device> {
     val result = devicesService.getDevices()
     if (result.isSuccessful) {

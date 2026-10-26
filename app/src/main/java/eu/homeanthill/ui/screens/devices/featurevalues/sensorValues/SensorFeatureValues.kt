@@ -55,9 +55,11 @@ fun SensorFeatureValues(
   featureValues: List<FeatureValue>?,
   sensorFeatureValuesViewModel: SensorFeatureValuesViewModel,
   onNotificationUpdated: (notificationSilenced: Boolean) -> Unit = {},
+  onNotificationRefresh: () -> Unit = {},
 ) {
   val filteredValues = featureValues?.filter {
-    it.feature.enable && it.feature.name.lowercase() != "online"
+    it.feature.enable && it.feature.name.lowercase() != "online" &&
+      sensorFeatureValuesViewModel.shouldShowFeature(it)
   }
 
   if (!filteredValues.isNullOrEmpty()) {
@@ -71,6 +73,7 @@ fun SensorFeatureValues(
           device = device,
           sensorFeatureValuesViewModel = sensorFeatureValuesViewModel,
           onNotificationUpdated = onNotificationUpdated,
+          onNotificationRefresh = onNotificationRefresh,
         )
       }
     }
@@ -86,6 +89,7 @@ fun SensorCard(
   device: Device? = null,
   sensorFeatureValuesViewModel: SensorFeatureValuesViewModel? = null,
   onNotificationUpdated: (notificationSilenced: Boolean) -> Unit = {},
+  onNotificationRefresh: () -> Unit = {},
 ) {
   val type = featureValue.feature.type.lowercase()
   val name = featureValue.feature.name.lowercase()
@@ -103,6 +107,10 @@ fun SensorCard(
   }
 
   val icon = when {
+    name == "vocindex" -> ImageVector.vectorResource(R.drawable.labs_24px)
+    name == "noxindex" -> ImageVector.vectorResource(R.drawable.biotech_24px)
+    name in setOf("pm1", "pm25", "pm4", "pm10") -> ImageVector.vectorResource(R.drawable.grain_24px)
+    name == "temperaturestatus" -> Icons.Filled.Error
     name == "altitude" -> ImageVector.vectorResource(R.drawable.compress_24px)
     name == "iaq" || name == "voc" || name == "eco2" || name == "co2" -> ImageVector.vectorResource(R.drawable.eco_24px)
     name == "level" || name == "ph" -> ImageVector.vectorResource(R.drawable.invert_colors_24px)
@@ -190,9 +198,11 @@ fun SensorCard(
                   onSuccess = {
                     notificationUpdating = false
                     onNotificationUpdated(nextNotificationSilenced)
+                        onNotificationRefresh()
                   },
                   onError = {
-                    notificationSilenced = !nextNotificationSilenced
+                    onNotificationRefresh()
+                        notificationSilenced = !nextNotificationSilenced
                     notificationUpdating = false
                   },
                 )

@@ -63,12 +63,38 @@ class FeaturesViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(mainDispatcher)
+        coEvery { mockDevicesRepo.repoGetNotificationPreferences(any()) } returns emptyList()
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
         clearAllMocks()
+    }
+
+    @Test
+    fun `notification preferences come from the dedicated API`() = runTest(testScheduler) {
+        coEvery { mockDevicesRepo.repoGetDevices() } returns listOf(testDevice)
+        coEvery { mockDevicesRepo.repoGetDeviceValues("dev1") } returns emptyList()
+        coEvery { mockHomesRepo.repoGetHomes() } returns emptyList()
+        coEvery { mockDevicesRepo.repoGetNotificationPreferences("dev1") } returns listOf(
+            eu.homeanthill.api.model.FeatureNotificationPreference("feat-1", true)
+        )
+        val vm = FeaturesViewModel(mockDevicesRepo, mockHomesRepo)
+        vm.initDeviceValues(testDevice)
+        advanceUntilIdle()
+        val state = vm.featureValuesUiState.value as FeaturesViewModel.FeatureValuesUiState.Idle
+        assertEquals(true, state.deviceValue?.device?.features?.first()?.notificationSilenced)
+    }
+
+    @Test
+    fun `notification preference read failures are shown as errors`() = runTest(testScheduler) {
+        coEvery { mockDevicesRepo.repoGetDevices() } returns listOf(testDevice)
+        coEvery { mockDevicesRepo.repoGetNotificationPreferences("dev1") } throws IOException("Preferences unavailable")
+        val vm = FeaturesViewModel(mockDevicesRepo, mockHomesRepo)
+        vm.initDeviceValues(testDevice)
+        advanceUntilIdle()
+        assertTrue(vm.featureValuesUiState.value is FeaturesViewModel.FeatureValuesUiState.Error)
     }
 
     @Test
@@ -196,4 +222,23 @@ class FeaturesViewModelTest {
         assertTrue(state is FeaturesViewModel.FeatureValuesUiState.Error)
         assertEquals("Delete failed", (state as FeaturesViewModel.FeatureValuesUiState.Error).errorMessage)
     }
+    @Test
+    fun `temperature status uses ordinary feature value mapping for faults and recovery`() = runTest(testScheduler) {
+        val device = testDevice.copy(features = listOf(testDevice.features.single().copy(name = "temperatureStatus", unit = "-")))
+        coEvery { mockDevicesRepo.repoGetDevices() } returns listOf(device)
+        coEvery { mockHomesRepo.repoGetHomes() } returns emptyList()
+        val vm = FeaturesViewModel(mockDevicesRepo, mockHomesRepo)
+        for (code in 0..5) {
+            coEvery { mockDevicesRepo.repoGetDeviceValues("dev1") } returns listOf(
+                eu.homeanthill.api.model.DeviceFeatureValueResponse("feat-1", "sensor", "temperatureStatus", code.toDouble(), 1000, 2000),
+            )
+            vm.initDeviceValues(device)
+            advanceUntilIdle()
+            val state = vm.featureValuesUiState.value as FeaturesViewModel.FeatureValuesUiState.Idle
+            val value = state.deviceValue?.sensorFeatureValues?.single()
+            assertEquals("temperatureStatus", value?.feature?.name)
+            assertEquals(code.toDouble(), value?.value)
+        }
+    }
+
 }

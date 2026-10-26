@@ -51,6 +51,7 @@ fun OnlineFeatureValues(
   onlineFeatureValuesViewModel: OnlineFeatureValuesViewModel,
   refreshTrigger: Int = 0,
   onNotificationUpdated: (notificationSilenced: Boolean) -> Unit = {},
+  onNotificationRefresh: () -> Unit = {},
 ) {
   LaunchedEffect(refreshTrigger) {
     if (device != null) {
@@ -151,8 +152,10 @@ fun OnlineFeatureValues(
                       onSuccess = {
                         notificationUpdating = false
                         onNotificationUpdated(nextNotificationSilenced)
+                        onNotificationRefresh()
                       },
                       onError = {
+                        onNotificationRefresh()
                         notificationSilenced = !nextNotificationSilenced
                         notificationUpdating = false
                       },

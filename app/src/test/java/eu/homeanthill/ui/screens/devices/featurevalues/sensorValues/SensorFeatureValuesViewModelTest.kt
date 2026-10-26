@@ -289,4 +289,19 @@ class SensorFeatureValuesViewModelTest {
             )
         }
     }
+    @Test
+    fun `temperature status is hidden only at zero and formats every fault`() {
+        val labels = listOf("Initialization failed", "Open circuit", "Short circuit",
+            "Open and short circuit", "Invalid or out-of-range reading")
+        assertEquals(false, vm.shouldShowFeature(makeFeatureValue("temperatureStatus", 0.0)))
+        for (code in 1..5) {
+            val value = makeFeatureValue("temperatureStatus", code.toDouble())
+            assertTrue(vm.shouldShowFeature(value))
+            assertTrue(vm.supportsNotifications(value))
+            assertEquals(labels[code - 1], vm.getValue(value))
+        }
+        assertTrue(vm.shouldShowFeature(makeFeatureValue("temperature", 0.0)))
+        assertEquals(false, vm.supportsNotifications(makeFeatureValue("temperature", 22.0)))
+    }
+
 }

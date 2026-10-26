@@ -45,7 +45,11 @@ class FeaturesViewModel(
       delay(LOAD_DELAY_MS)
       try {
         val devices: List<Device> = devicesRepository.repoGetDevices()
-        val currentDevice = devices.find { it.id == device.id } ?: device
+        val metadata = devices.find { it.id == device.id } ?: device
+        val preferences = devicesRepository.repoGetNotificationPreferences(metadata.id).associateBy { it.featureUuid }
+        val currentDevice = metadata.copy(features = metadata.features.map { feature ->
+          feature.copy(notificationSilenced = preferences[feature.uuid]?.notificationSilenced ?: false)
+        })
         val values: List<DeviceFeatureValueResponse> =
           devicesRepository.repoGetDeviceValues(currentDevice.id)
         val homes: List<Home> = homesRepository.repoGetHomes()

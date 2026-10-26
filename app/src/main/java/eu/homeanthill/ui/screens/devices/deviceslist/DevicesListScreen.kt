@@ -392,6 +392,9 @@ fun CtrlBadge() {
 @Composable
 fun FeatureIcon(feature: Feature) {
   val icon = when (feature.name.lowercase()) {
+    "vocindex" -> ImageVector.vectorResource(R.drawable.labs_24px)
+    "noxindex" -> ImageVector.vectorResource(R.drawable.biotech_24px)
+    "pm1", "pm25", "pm4", "pm10" -> ImageVector.vectorResource(R.drawable.grain_24px)
     "altitude" -> ImageVector.vectorResource(R.drawable.compress_24px)
     "co2" -> ImageVector.vectorResource(R.drawable.eco_24px)
     "level", "ph" -> ImageVector.vectorResource(R.drawable.data_thresholding_24px)

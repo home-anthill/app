@@ -61,7 +61,8 @@ data class Feature(
   @SerializedName("order") val order: Int,
   @SerializedName("unit") val unit: String,
   @SerializedName("spec") val spec: Spec = Spec(),
-  @SerializedName("notificationSilenced") val notificationSilenced: Boolean = false,
+  // UI-only preference loaded from Redis; never deserialize it from device metadata.
+  @Transient val notificationSilenced: Boolean = false,
 ) : Parcelable
 
 @Parcelize
@@ -90,5 +91,10 @@ data class PutDevice(
 ) : Parcelable
 
 data class PutFeatureNotification(
+  @SerializedName("notificationSilenced") val notificationSilenced: Boolean,
+)
+
+data class FeatureNotificationPreference(
+  @SerializedName("featureUuid") val featureUuid: String,
   @SerializedName("notificationSilenced") val notificationSilenced: Boolean,
 )

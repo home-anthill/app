@@ -66,6 +66,16 @@ class SensorFeatureValuesViewModel(
   }
 
   fun getValue(featureValue: FeatureValue): String {
+    if (featureValue.feature.name == "temperatureStatus") {
+      return when (featureValue.value) {
+        1.0 -> "Initialization failed"
+        2.0 -> "Open circuit"
+        3.0 -> "Short circuit"
+        4.0 -> "Open and short circuit"
+        5.0 -> "Invalid or out-of-range reading"
+        else -> "Sensor error (code ${featureValue.value.toInt()})"
+      }
+    }
     return when (featureValue.feature.name) {
       "level" -> if (featureValue.value == 0.0) "Below threshold" else "Above threshold"
       "motion" -> getMotionValue(featureValue.value.toInt())
@@ -86,8 +96,12 @@ class SensorFeatureValuesViewModel(
     }
   }
 
+  fun shouldShowFeature(featureValue: FeatureValue): Boolean {
+    return featureValue.feature.name != "temperatureStatus" || featureValue.value != 0.0
+  }
+
   fun supportsNotifications(featureValue: FeatureValue): Boolean {
-    return featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
+    return featureValue.feature.name == "temperatureStatus" || featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
   }
 
   fun setFeatureNotificationSilenced(

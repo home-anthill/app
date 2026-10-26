@@ -10,6 +10,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 import eu.homeanthill.api.model.Device
+import eu.homeanthill.api.model.FeatureNotificationPreference
 import eu.homeanthill.api.model.GenericMessageResponse
 import eu.homeanthill.api.model.PutDevice
 import eu.homeanthill.api.model.PutFeatureNotification
@@ -17,6 +18,11 @@ import eu.homeanthill.api.model.DeviceFeatureValueResponse
 import eu.homeanthill.api.model.PostSetFeatureDeviceValue
 
 interface DevicesServices {
+  @GET("devices/{id}/notification-preferences")
+  suspend fun getNotificationPreferences(
+    @Path("id") id: String
+  ): Response<List<FeatureNotificationPreference>>
+
   @Headers("Accept: application/json")
   @GET("devices")
   suspend fun getDevices(): Response<List<Device>>

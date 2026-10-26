@@ -52,6 +52,23 @@ class DevicesRepositoryTest {
 
     private val okMessage = GenericMessageResponse(message = "ok")
 
+    @Test
+    fun `loads device notification preferences from dedicated API`() = runBlocking {
+        val preferences = listOf(eu.homeanthill.api.model.FeatureNotificationPreference("feat-1", true))
+        coEvery { mockDevicesService.getNotificationPreferences("dev1") } returns Response.success(preferences)
+        val repository = DevicesRepository(mockDevicesService)
+        assertEquals(preferences, repository.repoGetNotificationPreferences("dev1"))
+    }
+
+    @Test
+    fun `does not deserialize notification preferences from device metadata`() {
+        val feature = com.google.gson.Gson().fromJson(
+            """{"uuid":"feat-1","type":"sensor","name":"motion","enable":true,"order":1,"unit":"-","notificationSilenced":true}""",
+            Feature::class.java,
+        )
+        assertEquals(false, feature.notificationSilenced)
+    }
+
     @Before
     fun setUp() {
         devicesRepository = DevicesRepository(mockDevicesService)
