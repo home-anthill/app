@@ -68,6 +68,7 @@ class SensorFeatureValuesViewModel(
   fun getValue(featureValue: FeatureValue): String {
     if (featureValue.feature.name == "temperatureStatus") {
       return when (featureValue.value) {
+        0.0 -> "Operational"
         1.0 -> "Initialization failed"
         2.0 -> "Open circuit"
         3.0 -> "Short circuit"
@@ -76,13 +77,16 @@ class SensorFeatureValuesViewModel(
         else -> "Sensor error (code ${featureValue.value.toInt()})"
       }
     }
-    return when (featureValue.feature.name) {
-      "level" -> if (featureValue.value == 0.0) "Below threshold" else "Above threshold"
-      "motion" -> getMotionValue(featureValue.value.toInt())
-      "airquality" -> getAirQualityValue(featureValue.value.toInt())
-      "voc" -> "${formatByStep(featureValue.value, featureValue.feature.spec.step, 3)} ${featureValue.feature.unit}"
-      else -> "${formatByStep(featureValue.value, featureValue.feature.spec.step)} ${featureValue.feature.unit}"
+    val feature = featureValue.feature
+    val value = featureValue.value
+    val formattedValue = when (feature.name) {
+      "level" -> return if (value == 0.0) "Below threshold" else "Above threshold"
+      "motion" -> return getMotionValue(value.toInt())
+      "airquality" -> return getAirQualityValue(value.toInt())
+      "voc" -> formatByStep(value, feature.spec.step, 3)
+      else -> formatByStep(value, feature.spec.step)
     }
+    return if (feature.unit == "-" || feature.unit.isBlank()) formattedValue else "$formattedValue ${feature.unit}"
   }
 
   fun getThermostatMode(featureValue: FeatureValue): ThermostatMode? {
@@ -96,12 +100,9 @@ class SensorFeatureValuesViewModel(
     }
   }
 
-  fun shouldShowFeature(featureValue: FeatureValue): Boolean {
-    return featureValue.feature.name != "temperatureStatus" || featureValue.value != 0.0
-  }
-
   fun supportsNotifications(featureValue: FeatureValue): Boolean {
-    return featureValue.feature.name == "temperatureStatus" || featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
+    return (featureValue.feature.name == "temperatureStatus" && featureValue.value != 0.0) ||
+      featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
   }
 
   fun setFeatureNotificationSilenced(

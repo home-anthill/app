@@ -6,7 +6,7 @@
 
 - Add VOC index, NOx index, and particulate sensor icons to device cards and sensor readings.
 - Added support for `altitude`, `co2`, `level`, and `ph` using the existing sensor patterns. Show feature icons in device lists and readings, with units/precision from metadata and threshold labels for water level.
-- Show the `temperatureStatus` card and its notification mute control only when its ordinary sensor value is nonzero.
+- Show the `temperatureStatus` card for every reported status, with Operational for zero and a notification mute control for faults.
 - Enable the existing per-feature notification silence control for `level`, alongside motion and thermostat mode.
 - Add icons and numeric reading coverage for `iaq`, `voc`, and `eco2`, distinct from legacy categorical airquality.
 - Added thermostat `mode` sensor cards with error, sleep, cooling, and heating status icons.
@@ -26,6 +26,7 @@
 
 ### Bug fixes
 
+- Omit the unit placeholder from unitless sensor and controller values in device details.
 - Read device notification preferences from the dedicated Redis-backed API, keep them separate from deserialized device metadata, and refresh details after successful or failed updates.
 - Keep credentials and stay on the profile screen when server logout fails, showing a message to check the connection and retry.
 - Hardened mobile OAuth callbacks by handling code-exchange exceptions with pending-secret cleanup, ignoring overlapping callbacks and login clicks during an exchange, and restricting callbacks with no configured port to omitted or scheme-default ports.

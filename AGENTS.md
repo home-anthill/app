@@ -326,7 +326,7 @@ Append significant changes (new features, bug fixes, refactors) to `CHANGELOG.md
 
 ## Feature compatibility
 
-Both clients support the current PM sensor names (`pm1`, `pm25`, `pm4`, `pm10`, `vocIndex`, `noxIndex`) and MCP9601 `temperatureStatus`. Status code 0 is hidden; nonzero codes use fault presentation and notification controls. Keep status meanings and notification eligibility aligned between web and Android. Preserve firmware-provided units, ranges, and controller list values instead of assuming identical AC protocol constants.
+Both clients support the current PM sensor names (`pm1`, `pm25`, `pm4`, `pm10`, `vocIndex`, `noxIndex`) and MCP9601 `temperatureStatus`. Status code 0 displays Operational. Nonzero codes use fault presentation and notification controls. Keep status meanings and notification eligibility aligned between web and Android. Preserve firmware-provided units, ranges, and controller list values instead of assuming identical AC protocol constants.
 
 Profile token regeneration updates backend credentials; deployed devices still require regenerated `secrets.h` and reflashing. Do not imply that token regeneration updates firmware automatically.
 

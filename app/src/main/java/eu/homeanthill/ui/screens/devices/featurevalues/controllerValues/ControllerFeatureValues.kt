@@ -184,7 +184,7 @@ fun ControllerValuesScreen(
                       value = currentValue?.value?.toFloat() ?: minValue,
                       range = minValue..maxValue,
                       step = step,
-                      unit = feature.unit,
+                      unit = feature.unit.takeUnless { it == "-" }.orEmpty(),
                       onValueChange = { newValue ->
                         featureValues = featureValues.map {
                           if (it.featureUuid == feature.uuid) it.copy(value = newValue.toDouble()) else it

@@ -179,6 +179,12 @@ class SensorFeatureValuesViewModelTest {
     }
 
     @Test
+    fun `getValue omits missing units`() {
+        assertEquals("42.00", vm.getValue(makeFeatureValue("unknown_sensor", 42.0, "-")))
+        assertEquals("42.00", vm.getValue(makeFeatureValue("unknown_sensor", 42.0)))
+    }
+
+    @Test
     fun `new numeric sensors use their units and precision`() {
         assertEquals("-12.5 m", vm.getValue(makeFeatureValue("altitude", -12.5, "m", Spec(format = Format.FLOAT, step = 0.5f))))
         assertEquals("850 ppm", vm.getValue(makeFeatureValue("co2", 850.0, "ppm", Spec(format = Format.INT, step = 1f))))
@@ -290,17 +296,17 @@ class SensorFeatureValuesViewModelTest {
         }
     }
     @Test
-    fun `temperature status is hidden only at zero and formats every fault`() {
+    fun `temperature status formats zero as operational and formats every fault`() {
         val labels = listOf("Initialization failed", "Open circuit", "Short circuit",
             "Open and short circuit", "Invalid or out-of-range reading")
-        assertEquals(false, vm.shouldShowFeature(makeFeatureValue("temperatureStatus", 0.0)))
+        val operational = makeFeatureValue("temperatureStatus", 0.0)
+        assertEquals("Operational", vm.getValue(operational))
+        assertEquals(false, vm.supportsNotifications(operational))
         for (code in 1..5) {
             val value = makeFeatureValue("temperatureStatus", code.toDouble())
-            assertTrue(vm.shouldShowFeature(value))
             assertTrue(vm.supportsNotifications(value))
             assertEquals(labels[code - 1], vm.getValue(value))
         }
-        assertTrue(vm.shouldShowFeature(makeFeatureValue("temperature", 0.0)))
         assertEquals(false, vm.supportsNotifications(makeFeatureValue("temperature", 22.0)))
     }
 

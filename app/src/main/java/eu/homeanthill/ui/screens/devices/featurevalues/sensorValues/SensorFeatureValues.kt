@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Hvac
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -58,8 +59,7 @@ fun SensorFeatureValues(
   onNotificationRefresh: () -> Unit = {},
 ) {
   val filteredValues = featureValues?.filter {
-    it.feature.enable && it.feature.name.lowercase() != "online" &&
-      sensorFeatureValuesViewModel.shouldShowFeature(it)
+    it.feature.enable && it.feature.name.lowercase() != "online"
   }
 
   if (!filteredValues.isNullOrEmpty()) {
@@ -110,7 +110,7 @@ fun SensorCard(
     name == "vocindex" -> ImageVector.vectorResource(R.drawable.labs_24px)
     name == "noxindex" -> ImageVector.vectorResource(R.drawable.biotech_24px)
     name in setOf("pm1", "pm25", "pm4", "pm10") -> ImageVector.vectorResource(R.drawable.grain_24px)
-    name == "temperaturestatus" -> Icons.Filled.Error
+    name == "temperaturestatus" -> if (featureValue.value == 0.0) Icons.Filled.CheckCircle else Icons.Filled.Error
     name == "altitude" -> ImageVector.vectorResource(R.drawable.compress_24px)
     name == "iaq" || name == "voc" || name == "eco2" || name == "co2" -> ImageVector.vectorResource(R.drawable.eco_24px)
     name == "level" || name == "ph" -> ImageVector.vectorResource(R.drawable.invert_colors_24px)
