@@ -1,5 +1,11 @@
 package eu.homeanthill.ui.screens.devices.featurevalues
 
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.DateTimeParseException
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -654,13 +660,18 @@ fun DeviceHeaderCard(
         label = stringResource(R.string.device_location),
         value = if (home != null && room != null) "${home.name} - ${room.name}" else stringResource(R.string.device_unassigned)
       )
+      Spacer(modifier = Modifier.height(16.dp))
+      HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+      Spacer(modifier = Modifier.height(16.dp))
+      DeviceNetworkAddress(stringResource(R.string.device_lan_ip), device.lanIp, device.lanIpUpdatedAt)
+      DeviceNetworkAddress(stringResource(R.string.device_public_ip), device.publicIp, device.publicIpUpdatedAt)
     }
   }
 }
 
 @Composable
-fun DeviceDetailItem(label: String, value: String) {
-  Row(verticalAlignment = Alignment.CenterVertically) {
+fun DeviceDetailItem(label: String, value: String, supportingText: String? = null) {
+  Row(verticalAlignment = if (supportingText == null) Alignment.CenterVertically else Alignment.Top) {
     Text(
       text = label,
       color = MaterialTheme.colorScheme.primary,
@@ -668,10 +679,42 @@ fun DeviceDetailItem(label: String, value: String) {
       style = MaterialTheme.typography.bodyMedium,
       modifier = Modifier.width(100.dp)
     )
-    Text(
-      text = value,
-      color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
-      style = MaterialTheme.typography.bodyMedium
+    Column {
+      Text(
+        text = value,
+        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
+        style = MaterialTheme.typography.bodyMedium
+      )
+      if (supportingText != null) {
+        Text(
+          text = supportingText,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+        )
+      }
+    }
+  }
+}
+
+
+@Composable
+private fun DeviceNetworkAddress(label: String, address: String?, updatedAt: String?) {
+  val confirmedAt = remember(updatedAt) {
+    updatedAt?.let {
+      try {
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
+          .withZone(ZoneId.systemDefault())
+          .format(Instant.parse(it))
+      } catch (_: DateTimeParseException) {
+        null
+      }
+    }
+  }
+  Column(modifier = Modifier.padding(top = 11.dp)) {
+    DeviceDetailItem(
+      label = label,
+      value = address ?: stringResource(R.string.device_ip_unavailable),
+      supportingText = confirmedAt.takeIf { address != null }
     )
   }
 }

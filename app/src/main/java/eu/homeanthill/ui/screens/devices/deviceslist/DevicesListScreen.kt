@@ -418,7 +418,7 @@ fun FeatureIcon(feature: Feature) {
   ) {
     Icon(
       imageVector = icon,
-      contentDescription = feature.name,
+      contentDescription = feature.displayName ?: feature.name,
       tint = MaterialTheme.colorScheme.primary,
       modifier = Modifier.size(20.dp)
     )

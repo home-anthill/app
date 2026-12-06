@@ -297,12 +297,13 @@ class SensorFeatureValuesViewModelTest {
     }
     @Test
     fun `temperature status formats zero as operational and formats every fault`() {
-        val labels = listOf("Initialization failed", "Open circuit", "Short circuit",
-            "Open and short circuit", "Invalid or out-of-range reading")
+        val labels = listOf("Initialization failed", "Open circuit or out of range", "Short circuit",
+            "Open/range and short-circuit", "Invalid or out-of-range reading",
+            "I2C status register read failed", "I2C temperature register read failed")
         val operational = makeFeatureValue("temperatureStatus", 0.0)
         assertEquals("Operational", vm.getValue(operational))
         assertEquals(false, vm.supportsNotifications(operational))
-        for (code in 1..5) {
+        for (code in 1..7) {
             val value = makeFeatureValue("temperatureStatus", code.toDouble())
             assertTrue(vm.supportsNotifications(value))
             assertEquals(labels[code - 1], vm.getValue(value))

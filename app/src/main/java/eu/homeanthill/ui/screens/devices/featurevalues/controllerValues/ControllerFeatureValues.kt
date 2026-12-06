@@ -162,7 +162,7 @@ fun ControllerValuesScreen(
             .forEach { feature ->
               val currentValue = featureValues.find { it.featureUuid == feature.uuid }
               ControlCard(
-                title = feature.name.replaceFirstChar { it.uppercase() },
+                title = feature.displayName ?: feature.name.replaceFirstChar { it.uppercase() },
                 lastUpdated = controllerFeatureValuesViewModel.getPrettyDateFromLong(currentValue?.modifiedAt)
               ) {
                 when (feature.spec.format) {

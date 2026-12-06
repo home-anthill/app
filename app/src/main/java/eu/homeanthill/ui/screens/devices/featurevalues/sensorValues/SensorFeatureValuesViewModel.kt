@@ -70,10 +70,12 @@ class SensorFeatureValuesViewModel(
       return when (featureValue.value) {
         0.0 -> "Operational"
         1.0 -> "Initialization failed"
-        2.0 -> "Open circuit"
+        2.0 -> "Open circuit or out of range"
         3.0 -> "Short circuit"
-        4.0 -> "Open and short circuit"
+        4.0 -> "Open/range and short-circuit"
         5.0 -> "Invalid or out-of-range reading"
+        6.0 -> "I2C status register read failed"
+        7.0 -> "I2C temperature register read failed"
         else -> "Sensor error (code ${featureValue.value.toInt()})"
       }
     }

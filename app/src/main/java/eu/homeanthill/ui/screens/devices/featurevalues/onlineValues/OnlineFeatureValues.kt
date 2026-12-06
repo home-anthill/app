@@ -125,14 +125,14 @@ fun OnlineFeatureValues(
                   ) {
                     Icon(
                       imageVector = ImageVector.vectorResource(R.drawable.bolt_24px),
-                      contentDescription = "Online",
+                      contentDescription = onlineFeature?.displayName ?: stringResource(R.string.online),
                       tint = MaterialTheme.colorScheme.primary,
                       modifier = Modifier.size(24.dp)
                     )
                   }
                   Spacer(modifier = Modifier.width(16.dp))
                   Text(
-                    text = stringResource(R.string.online),
+                    text = onlineFeature?.displayName ?: stringResource(R.string.online),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.tertiary
                   )

@@ -170,14 +170,14 @@ fun SensorCard(
             ) {
               Icon(
                 imageVector = icon,
-                contentDescription = featureValue.feature.name,
+                contentDescription = featureValue.feature.displayName ?: featureValue.feature.name,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
               )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Text(
-              text = featureValue.feature.name,
+              text = featureValue.feature.displayName ?: featureValue.feature.name,
               style = MaterialTheme.typography.titleMedium,
               color = MaterialTheme.colorScheme.tertiary
             )

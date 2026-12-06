@@ -50,6 +50,10 @@ data class Device(
   @SerializedName("features") val features: List<Feature>,
   @SerializedName("createdAt") val createdAt: String,
   @SerializedName("modifiedAt") val modifiedAt: String,
+  @SerializedName("lanIp") val lanIp: String? = null,
+  @SerializedName("lanIpUpdatedAt") val lanIpUpdatedAt: String? = null,
+  @SerializedName("publicIp") val publicIp: String? = null,
+  @SerializedName("publicIpUpdatedAt") val publicIpUpdatedAt: String? = null,
 ) : Parcelable
 
 @Parcelize
@@ -63,6 +67,7 @@ data class Feature(
   @SerializedName("spec") val spec: Spec = Spec(),
   // UI-only preference loaded from Redis; never deserialize it from device metadata.
   @Transient val notificationSilenced: Boolean = false,
+  @SerializedName("displayName") val displayName: String? = null,
 ) : Parcelable
 
 @Parcelize
