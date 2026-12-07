@@ -214,6 +214,24 @@ class ControllerFeatureValuesViewModelTest {
     }
 
     @Test
+    fun `sendCommands uses the spec of the addressed same name control`() = runTest(testScheduler) {
+        val sentValues = slot<List<PostSetFeatureDeviceValue>>()
+        coEvery { mockDevicesRepo.repoPostSetValues("dev1", capture(sentValues)) } returns
+                GenericMessageResponse("Commands sent")
+        val first = testDevice.features.first()
+        val second = first.copy(uuid = "f-setpoint-2", spec = first.spec.copy(max = 25f))
+        val device = testDevice.copy(features = listOf(first, second))
+        val vm = ControllerFeatureValuesViewModel(mockDevicesRepo)
+
+        vm.sendCommands(device, listOf(setpointValue.copy(featureUuid = second.uuid, value = 29.0)))
+        advanceUntilIdle()
+
+        val command = sentValues.captured.single()
+        assertEquals(second.uuid, command.featureUuid)
+        assertEquals(25.0, command.value, 0.0)
+    }
+
+    @Test
     fun `sendCommands excludes disabled controller features`() = runTest(testScheduler) {
         val sentValues = slot<List<PostSetFeatureDeviceValue>>()
         coEvery { mockDevicesRepo.repoPostSetValues("dev1", capture(sentValues)) } returns

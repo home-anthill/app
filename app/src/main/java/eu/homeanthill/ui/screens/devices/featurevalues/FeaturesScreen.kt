@@ -113,8 +113,6 @@ fun FeaturesScreen(
   var showDeleteDialog by remember { mutableStateOf(false) }
   var showSettingsDialog by remember { mutableStateOf(false) }
 
-  val deviceStateUpdatedMsg = stringResource(R.string.device_state_updated)
-  val deviceStateErrorMsg = stringResource(R.string.device_state_error)
   val notificationsSilencedMsg = stringResource(R.string.notifications_silenced)
   val notificationsEnabledMsg = stringResource(R.string.notifications_enabled)
 
@@ -288,7 +286,7 @@ fun FeaturesScreen(
                         featureValuesViewModel.initDeviceValues(device)
                       }
                       snackbarHostState.showSnackbar(
-                        message = if (result.isError) deviceStateErrorMsg else deviceStateUpdatedMsg,
+                        message = result.message,
                         duration = if (result.isError) SnackbarDuration.Long else SnackbarDuration.Short
                       )
                     }

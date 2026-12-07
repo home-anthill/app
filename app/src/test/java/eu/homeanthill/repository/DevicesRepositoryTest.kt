@@ -14,6 +14,7 @@ import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
 
+import eu.homeanthill.api.model.ControllerCommand
 import eu.homeanthill.api.model.Device
 import eu.homeanthill.api.model.DeviceFeatureValueResponse
 import eu.homeanthill.api.model.Feature
@@ -186,7 +187,10 @@ class DevicesRepositoryTest {
         val body = listOf(
             PostSetFeatureDeviceValue(featureUuid = "feat-1", type = "controller", name = "setpoint", value = 22.0)
         )
-        coEvery { mockDevicesService.postSetValues("dev1", body) } returns Response.success(okMessage)
+        coEvery { mockDevicesService.postSetValues("dev1", body) } returns
+            Response.success(202, ControllerCommand("command1", "pending", 15_000, ""))
+        coEvery { mockDevicesService.getCommand("dev1", "command1") } returns
+            Response.success(ControllerCommand("command1", "confirmed", 15_000, okMessage.message))
 
         val result = devicesRepository.repoPostSetValues("dev1", body)
 

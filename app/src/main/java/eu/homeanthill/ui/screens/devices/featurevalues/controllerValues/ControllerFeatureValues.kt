@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,6 +31,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +66,7 @@ fun ControllerValuesScreen(
   onSendResult: (SendValueResult) -> Unit,
   refreshTrigger: Int = 0,
 ) {
+  val isSending by controllerFeatureValuesViewModel.isSending.collectAsState()
   var featureValues: List<DeviceFeatureValueResponse> by remember { mutableStateOf(listOf()) }
 
   LaunchedEffect(refreshTrigger) {
@@ -118,6 +121,7 @@ fun ControllerValuesScreen(
       }
 
       Button(
+        enabled = device != null && !isSending,
         onClick = {
           if (device != null) {
             controllerFeatureValuesViewModel.sendCommands(device, featureValues)
@@ -130,11 +134,15 @@ fun ControllerValuesScreen(
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.height(40.dp)
       ) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.Send,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp)
-        )
+        if (isSending) {
+          CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else {
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.Send,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+          )
+        }
         Spacer(modifier = Modifier.width(8.dp))
         Text(stringResource(R.string.send_commands), fontSize = 14.sp, fontWeight = FontWeight.Bold)
       }

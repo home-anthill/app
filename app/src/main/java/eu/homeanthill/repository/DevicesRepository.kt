@@ -1,6 +1,8 @@
 package eu.homeanthill.repository
 
 import java.io.IOException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 import eu.homeanthill.api.model.Device
 import eu.homeanthill.api.model.FeatureNotificationPreference
@@ -58,12 +60,22 @@ class DevicesRepository(private val devicesService: DevicesServices) {
     id: String,
     body: List<PostSetFeatureDeviceValue>
   ): GenericMessageResponse {
-    val result = devicesService.postSetValues(id, body)
-    if (result.isSuccessful) {
-      return result.body()!!
-    } else {
-      throw IOException("Error repoPostSetValues")
-    }
+    val submission = devicesService.postSetValues(id, body)
+    if (submission.code() == 409) throw IOException("Another command is pending")
+    if (!submission.isSuccessful) throw IOException("Error repoPostSetValues")
+    val initial = submission.body() ?: throw IOException("Missing command status")
+    val command = withTimeoutOrNull(65_000) {
+      var current = initial
+      while (current.status == "pending") {
+        delay(750)
+        val reply = devicesService.getCommand(id, initial.commandId)
+        if (!reply.isSuccessful) throw IOException("Cannot read command status")
+        current = reply.body() ?: throw IOException("Missing command status")
+      }
+      current
+    } ?: throw IOException("No confirmation received")
+    if (command.status != "confirmed") throw IOException(command.message)
+    return GenericMessageResponse(command.message)
   }
 
   suspend fun repoSetFeatureNotification(

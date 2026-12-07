@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 
 import eu.homeanthill.api.model.Device
+import eu.homeanthill.api.model.DeviceFeatureValueResponse
 import eu.homeanthill.api.model.Feature
 import eu.homeanthill.api.model.GenericMessageResponse
 import eu.homeanthill.api.model.Home
@@ -239,6 +240,29 @@ class FeaturesViewModelTest {
             assertEquals("temperatureStatus", value?.feature?.name)
             assertEquals(code.toDouble(), value?.value)
         }
+    }
+
+    @Test
+    fun `same name readings map to their own feature UUIDs`() = runTest(testScheduler) {
+        val first = testDevice.features.single().copy(displayName = "Ambient")
+        val second = first.copy(uuid = "feat-2", order = 2, displayName = "Outside")
+        val device = testDevice.copy(features = listOf(first, second))
+        coEvery { mockDevicesRepo.repoGetDevices() } returns listOf(device)
+        coEvery { mockHomesRepo.repoGetHomes() } returns emptyList()
+        coEvery { mockDevicesRepo.repoGetDeviceValues(device.id) } returns listOf(
+            DeviceFeatureValueResponse(second.uuid, "sensor", second.name, 12.0, 1000, 2000),
+            DeviceFeatureValueResponse(first.uuid, "sensor", first.name, 22.0, 1000, 2000),
+        )
+
+        val vm = FeaturesViewModel(mockDevicesRepo, mockHomesRepo)
+        vm.initDeviceValues(device)
+        advanceUntilIdle()
+
+        val state = vm.featureValuesUiState.value as FeaturesViewModel.FeatureValuesUiState.Idle
+        assertEquals(
+            listOf("Ambient" to 22.0, "Outside" to 12.0),
+            state.deviceValue?.sensorFeatureValues?.map { it.feature.displayName to it.value },
+        )
     }
 
 }

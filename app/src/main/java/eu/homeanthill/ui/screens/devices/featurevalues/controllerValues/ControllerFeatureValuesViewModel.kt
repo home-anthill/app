@@ -47,6 +47,8 @@ class ControllerFeatureValuesViewModel(
 
   private val _sendValueResult = MutableSharedFlow<SendValueResult>(extraBufferCapacity = 1)
   val sendValueResult: SharedFlow<SendValueResult> = _sendValueResult
+  private val _isSending = MutableStateFlow(false)
+  val isSending: StateFlow<Boolean> = _isSending
 
   fun getOptions(feature: Feature): List<SpinnerItemObj> {
     return feature.spec.list.orEmpty().map { item ->
@@ -100,6 +102,7 @@ class ControllerFeatureValuesViewModel(
   fun sendCommands(
     device: Device, controllerFeatureValues: List<DeviceFeatureValueResponse>
   ) {
+    if (!_isSending.compareAndSet(false, true)) return
     viewModelScope.launch {
       try {
         val enabledControllerFeatureIds = device.features
@@ -122,6 +125,8 @@ class ControllerFeatureValuesViewModel(
       } catch (err: IOException) {
         Log.e(TAG, "sendCommands - err = $err")
         _sendValueResult.emit(SendValueResult(err.message.toString(), true))
+      } finally {
+        _isSending.value = false
       }
     }
   }

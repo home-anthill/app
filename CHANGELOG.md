@@ -4,6 +4,7 @@
 
 ### Features
 
+- Wait for controller acknowledgments and display firmware messages in the controller screen.
 - Show registered feature display names in device details and feature accessibility labels.
 - Show LAN and public IP addresses and their last confirmed dates in device details.
 - Add VOC index, NOx index, and particulate sensor icons to device cards and sensor readings.

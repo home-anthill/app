@@ -9,6 +9,7 @@ import retrofit2.http.PUT
 import retrofit2.http.POST
 import retrofit2.http.Path
 
+import eu.homeanthill.api.model.ControllerCommand
 import eu.homeanthill.api.model.Device
 import eu.homeanthill.api.model.FeatureNotificationPreference
 import eu.homeanthill.api.model.GenericMessageResponse
@@ -51,7 +52,13 @@ interface DevicesServices {
   suspend fun postSetValues(
     @Path("id") id: String,
     @Body body: List<PostSetFeatureDeviceValue>
-  ): Response<GenericMessageResponse>
+  ): Response<ControllerCommand>
+
+  @GET("devices/{id}/commands/{commandId}")
+  suspend fun getCommand(
+    @Path("id") id: String,
+    @Path("commandId") commandId: String,
+  ): Response<ControllerCommand>
 
   @Headers("Accept: application/json")
   @PUT("devices/{id}/features/{featureUuid}/notifications")
