@@ -103,8 +103,7 @@ class SensorFeatureValuesViewModel(
   }
 
   fun supportsNotifications(featureValue: FeatureValue): Boolean {
-    return (featureValue.feature.name == "temperatureStatus" && featureValue.value != 0.0) ||
-      featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
+    return featureValue.feature.name in NOTIFICATION_FEATURE_NAMES
   }
 
   fun setFeatureNotificationSilenced(
@@ -129,6 +128,6 @@ class SensorFeatureValuesViewModel(
     private const val TAG = "SensorValuesViewModel"
     private const val DEFAULT_DECIMAL_PRECISION = 2
     private const val MAX_DECIMAL_PRECISION = 2
-    private val NOTIFICATION_FEATURE_NAMES = setOf("motion", "mode", "level")
+    private val NOTIFICATION_FEATURE_NAMES = setOf("motion", "mode", "level", "temperatureStatus")
   }
 }

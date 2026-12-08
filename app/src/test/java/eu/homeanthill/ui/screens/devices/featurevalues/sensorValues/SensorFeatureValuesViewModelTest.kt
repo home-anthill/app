@@ -249,10 +249,12 @@ class SensorFeatureValuesViewModelTest {
     }
 
     @Test
-    fun `supportsNotifications accepts motion thermostat mode and level only`() {
-        assertTrue(vm.supportsNotifications(makeFeatureValue("motion", 1.0)))
-        assertTrue(vm.supportsNotifications(makeFeatureValue("level", 1.0)))
-        assertTrue(vm.supportsNotifications(makeFeatureValue("mode", -1.0)))
+    fun `supportsNotifications accepts alarm sensors regardless of their readings`() {
+        for (name in listOf("motion", "level", "mode", "temperatureStatus")) {
+            for (value in listOf(-999.0, -1.0, 0.0, 1.0)) {
+                assertTrue(vm.supportsNotifications(makeFeatureValue(name, value)))
+            }
+        }
         assertEquals(false, vm.supportsNotifications(makeFeatureValue("temperature", 22.0)))
     }
 
@@ -302,7 +304,7 @@ class SensorFeatureValuesViewModelTest {
             "I2C status register read failed", "I2C temperature register read failed")
         val operational = makeFeatureValue("temperatureStatus", 0.0)
         assertEquals("Operational", vm.getValue(operational))
-        assertEquals(false, vm.supportsNotifications(operational))
+        assertTrue(vm.supportsNotifications(operational))
         for (code in 1..7) {
             val value = makeFeatureValue("temperatureStatus", code.toDouble())
             assertTrue(vm.supportsNotifications(value))

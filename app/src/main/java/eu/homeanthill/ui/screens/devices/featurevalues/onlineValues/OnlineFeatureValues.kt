@@ -53,174 +53,166 @@ fun OnlineFeatureValues(
   onNotificationUpdated: (notificationSilenced: Boolean) -> Unit = {},
   onNotificationRefresh: () -> Unit = {},
 ) {
-  LaunchedEffect(refreshTrigger) {
-    if (device != null) {
-      onlineFeatureValuesViewModel.initDeviceValues(device)
+  val currentDevice = device ?: return
+  val onlineFeature = currentDevice.features.firstOrNull { feature ->
+    feature.enable && feature.type == "sensor" && feature.name == "online"
+  } ?: return
+
+  LaunchedEffect(currentDevice.id, refreshTrigger) {
+    onlineFeatureValuesViewModel.initDeviceValues(currentDevice)
+  }
+
+  val onlineStatus = (onlineValuesUiState as? OnlineFeatureValuesViewModel.OnlineValuesUiState.Idle)?.onlineStatus
+  val status = onlineStatus?.status ?: OnlineStatus.UNKNOWN
+  var notificationSilenced by remember(currentDevice.id, onlineFeature.uuid, onlineFeature.notificationSilenced) {
+    mutableStateOf(onlineFeature.notificationSilenced)
+  }
+  var notificationUpdating by remember(currentDevice.id, onlineFeature.uuid) { mutableStateOf(false) }
+
+  Card(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 16.dp, vertical = 8.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    shape = RoundedCornerShape(16.dp),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+  ) {
+    Box {
+      // Orange top border accent
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(4.dp)
+          .background(MaterialTheme.colorScheme.secondary)
+          .align(Alignment.TopCenter)
+      )
+
+      // sensor card
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(20.dp)
+      ) {
+        // header
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+          ) {
+            Box(
+              modifier = Modifier
+                .size(48.dp)
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
+              contentAlignment = Alignment.Center
+            ) {
+              Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.bolt_24px),
+                contentDescription = onlineFeature.displayName ?: stringResource(R.string.online),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+              )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+              text = onlineFeature.displayName ?: stringResource(R.string.online),
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.tertiary
+            )
+          }
+          IconButton(
+            onClick = {
+              val nextNotificationSilenced = !notificationSilenced
+
+              notificationSilenced = nextNotificationSilenced
+              notificationUpdating = true
+              onlineFeatureValuesViewModel.setFeatureNotificationSilenced(
+                device = currentDevice,
+                featureUuid = onlineFeature.uuid,
+                notificationSilenced = nextNotificationSilenced,
+                onSuccess = {
+                  notificationUpdating = false
+                  onNotificationUpdated(nextNotificationSilenced)
+                  onNotificationRefresh()
+                },
+                onError = {
+                  onNotificationRefresh()
+                  notificationSilenced = !nextNotificationSilenced
+                  notificationUpdating = false
+                },
+              )
+            },
+            enabled = !notificationUpdating,
+            modifier = Modifier
+              .size(40.dp)
+              .background(MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+          ) {
+            val notificationIcon = if (notificationSilenced) {
+              Icons.Default.NotificationsOff
+            } else {
+              Icons.Default.Notifications
+            }
+            Icon(
+              imageVector = notificationIcon,
+              contentDescription = if (notificationSilenced) {
+                stringResource(R.string.enable_notifications)
+              } else {
+                stringResource(R.string.silence_notifications)
+              },
+              tint = MaterialTheme.colorScheme.tertiary,
+              modifier = Modifier.size(20.dp)
+            )
+          }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // value
+        Text(
+          text = when (status) {
+            OnlineStatus.ONLINE -> stringResource(R.string.online_label)
+            OnlineStatus.OFFLINE -> stringResource(R.string.offline_label)
+            OnlineStatus.UNKNOWN -> stringResource(R.string.unknown_label)
+          },
+          style = MaterialTheme.typography.headlineLarge,
+          fontWeight = FontWeight.Bold,
+          color = when (status) {
+            OnlineStatus.ONLINE -> Color(0xFF388E3C)
+            OnlineStatus.OFFLINE -> MaterialTheme.colorScheme.error
+            OnlineStatus.UNKNOWN -> MaterialTheme.colorScheme.outlineVariant
+          }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.surface, thickness = 1.dp)
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // date
+        onlineStatus?.modifiedAt?.let { modifiedAt ->
+          Text(
+            text = stringResource(
+              R.string.updated_at,
+              onlineFeatureValuesViewModel.getPrettyDateFromUnixEpoch(modifiedAt)
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
+          )
+        }
+      }
     }
   }
 
   when (onlineValuesUiState) {
-    is OnlineFeatureValuesViewModel.OnlineValuesUiState.Error -> {
-      Text(
-        text = onlineValuesUiState.errorMessage,
-        color = MaterialTheme.colorScheme.error,
-      )
-    }
-
-    is OnlineFeatureValuesViewModel.OnlineValuesUiState.Loading -> {
+    is OnlineFeatureValuesViewModel.OnlineValuesUiState.Error -> Text(
+      text = onlineValuesUiState.errorMessage,
+      color = MaterialTheme.colorScheme.error,
+    )
+    OnlineFeatureValuesViewModel.OnlineValuesUiState.Loading ->
       CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-    }
-
-    is OnlineFeatureValuesViewModel.OnlineValuesUiState.Idle -> {
-      if (onlineValuesUiState.onlineStatus != null) {
-        val status = onlineValuesUiState.onlineStatus.status
-        val onlineFeature = device?.features?.firstOrNull { feature ->
-          feature.enable && feature.type == "sensor" && feature.name == "online"
-        }
-        var notificationSilenced by remember(device?.id, onlineFeature?.uuid, onlineFeature?.notificationSilenced) {
-          mutableStateOf(onlineFeature?.notificationSilenced ?: false)
-        }
-        var notificationUpdating by remember(device?.id, onlineFeature?.uuid) { mutableStateOf(false) }
-
-        Card(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-          shape = RoundedCornerShape(16.dp),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-          Box {
-            // Orange top border accent
-            Box(
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .background(MaterialTheme.colorScheme.secondary)
-                .align(Alignment.TopCenter)
-            )
-
-            // sensor card
-            Column(
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
-            ) {
-              // header
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-              ) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  modifier = Modifier.weight(1f)
-                ) {
-                  Box(
-                    modifier = Modifier
-                      .size(48.dp)
-                      .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-                      .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                  ) {
-                    Icon(
-                      imageVector = ImageVector.vectorResource(R.drawable.bolt_24px),
-                      contentDescription = onlineFeature?.displayName ?: stringResource(R.string.online),
-                      tint = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.size(24.dp)
-                    )
-                  }
-                  Spacer(modifier = Modifier.width(16.dp))
-                  Text(
-                    text = onlineFeature?.displayName ?: stringResource(R.string.online),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.tertiary
-                  )
-                }
-                IconButton(
-                  onClick = notification@{
-                    val currentDevice = device ?: return@notification
-                    val feature = onlineFeature ?: return@notification
-                    val nextNotificationSilenced = !notificationSilenced
-
-                    notificationSilenced = nextNotificationSilenced
-                    notificationUpdating = true
-                    onlineFeatureValuesViewModel.setFeatureNotificationSilenced(
-                      device = currentDevice,
-                      featureUuid = feature.uuid,
-                      notificationSilenced = nextNotificationSilenced,
-                      onSuccess = {
-                        notificationUpdating = false
-                        onNotificationUpdated(nextNotificationSilenced)
-                        onNotificationRefresh()
-                      },
-                      onError = {
-                        onNotificationRefresh()
-                        notificationSilenced = !nextNotificationSilenced
-                        notificationUpdating = false
-                      },
-                    )
-                  },
-                  enabled = device != null && onlineFeature != null && !notificationUpdating,
-                  modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
-                ) {
-                  val notificationIcon = if (notificationSilenced) {
-                    Icons.Default.NotificationsOff
-                  } else {
-                    Icons.Default.Notifications
-                  }
-                  Icon(
-                    imageVector = notificationIcon,
-                    contentDescription = if (notificationSilenced) {
-                      stringResource(R.string.enable_notifications)
-                    } else {
-                      stringResource(R.string.silence_notifications)
-                    },
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(20.dp)
-                  )
-                }
-              }
-
-              Spacer(modifier = Modifier.height(24.dp))
-
-              // value
-              Text(
-                text = when (status) {
-                  OnlineStatus.ONLINE -> stringResource(R.string.online_label)
-                  OnlineStatus.OFFLINE -> stringResource(R.string.offline_label)
-                  OnlineStatus.UNKNOWN -> stringResource(R.string.unknown_label)
-                },
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = when (status) {
-                  OnlineStatus.ONLINE -> Color(0xFF388E3C)
-                  OnlineStatus.OFFLINE -> MaterialTheme.colorScheme.error
-                  OnlineStatus.UNKNOWN -> MaterialTheme.colorScheme.outlineVariant
-                }
-              )
-
-              Spacer(modifier = Modifier.height(16.dp))
-              HorizontalDivider(color = MaterialTheme.colorScheme.surface, thickness = 1.dp)
-              Spacer(modifier = Modifier.height(16.dp))
-
-              // date
-              onlineValuesUiState.onlineStatus.modifiedAt?.let { modifiedAt ->
-                Text(
-                  text = stringResource(
-                    R.string.updated_at,
-                    onlineFeatureValuesViewModel.getPrettyDateFromUnixEpoch(modifiedAt)
-                  ),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
-                )
-              }
-            }
-          }
-        }
-      }
-    }
+    is OnlineFeatureValuesViewModel.OnlineValuesUiState.Idle -> Unit
   }
 }
