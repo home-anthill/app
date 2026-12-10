@@ -48,6 +48,13 @@
     <string name="notifications_enabled">Notifications enabled</string>
     <string name="notifications_subtitle">Profile notification history</string>
     <string name="notifications_empty">No notifications found</string>
+    <string name="notifications_text_alarm">Text alarm</string>
+    <string name="notifications_show_text_report">Show text report</string>
+    <string name="notifications_hide_text_report">Hide text report</string>
+    <plurals name="notifications_report_lines">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
     <string name="spinner_placeholder">---</string>
 
     <!-- Homes Screen -->

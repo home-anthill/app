@@ -15,4 +15,12 @@ data class ProfileNotification(
   @SerializedName("devices") val devices: List<Device>,
   @SerializedName("provider") val provider: String,
   @SerializedName("providerMessageId") val providerMessageId: String,
+  @SerializedName("textAlarms") val textAlarms: List<NotificationTextAlarm>? = null,
+)
+
+data class NotificationTextAlarm(
+  @SerializedName("deviceUuid") val deviceUuid: String,
+  @SerializedName("featureUuid") val featureUuid: String,
+  @SerializedName("createdAt") val createdAt: Long,
+  @SerializedName("lines") val lines: List<String>,
 )

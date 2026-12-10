@@ -2,6 +2,7 @@ package eu.homeanthill.ui.screens.notifications
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,12 +34,17 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -136,11 +145,13 @@ fun NotificationsContent(
             )
           } else {
             notificationsUiState.notifications.forEachIndexed { index, notification ->
-              NotificationItemCard(
-                number = index + 1,
-                notification = notification,
-                formattedDate = formatDate(notification.sentAt),
-              )
+              key(notification.id) {
+                NotificationItemCard(
+                  number = index + 1,
+                  notification = notification,
+                  formattedDate = formatDate(notification.sentAt),
+                )
+              }
             }
           }
         }
@@ -225,8 +236,63 @@ fun NotificationItemCard(
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
+        notification.textAlarms.orEmpty().forEachIndexed { index, alarm ->
+          key(alarm.deviceUuid, alarm.featureUuid, alarm.createdAt, index) {
+            TextAlarmReport(alarm.lines)
+          }
+        }
       }
     }
+  }
+}
+
+@Composable
+private fun TextAlarmReport(lines: List<String>) {
+  var expanded by rememberSaveable { mutableStateOf(false) }
+  val actionLabel = stringResource(
+    if (expanded) R.string.notifications_hide_text_report else R.string.notifications_show_text_report
+  )
+
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .clickable(onClickLabel = actionLabel, role = Role.Button) { expanded = !expanded }
+      .padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Icon(
+      imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+      contentDescription = null,
+      modifier = Modifier.size(16.dp),
+    )
+    Text(
+      text = lines.firstOrNull().orEmpty().ifBlank { stringResource(R.string.notifications_text_alarm) },
+      modifier = Modifier.weight(1f, fill = false),
+      style = MaterialTheme.typography.bodySmall,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      text = pluralStringResource(R.plurals.notifications_report_lines, lines.size, lines.size),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+
+  if (expanded) {
+    Text(
+      text = remember(lines) { lines.joinToString("\n") },
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(max = 160.dp)
+        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
+        .verticalScroll(rememberScrollState())
+        .padding(8.dp),
+      style = MaterialTheme.typography.bodySmall,
+      fontFamily = FontFamily.Monospace,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }
 
