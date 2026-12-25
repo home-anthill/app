@@ -4,6 +4,7 @@
 
 ### Features
 
+- Target Android 17 (API 37) while keeping the minimum SDK at 33.
 - add text alarms support
 - Wait for controller acknowledgments and display firmware messages in the controller screen.
 - Show registered feature display names in device details and feature accessibility labels.
@@ -30,6 +31,7 @@
 
 ### Bug fixes
 
+- Compile against Android API 37.1 to satisfy Coil 3.7.0's minimum compile SDK requirement.
 - Align the LAN and public IP timestamps directly below their addresses in device details.
 - Omit the unit placeholder from unitless sensor and controller values in device details.
 - Read device notification preferences from the dedicated Redis-backed API, keep them separate from deserialized device metadata, and refresh details after successful or failed updates.

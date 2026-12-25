@@ -56,12 +56,16 @@ plugins {
 
 android {
   namespace = "eu.homeanthill"
-  compileSdk = 37
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 1
+    }
+  }
 
   defaultConfig {
     applicationId = "eu.homeanthill"
     minSdk = 33
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 1
     versionName = "1.0"
 
